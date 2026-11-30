@@ -38,8 +38,9 @@
  * so a provider that cannot be listed never blocks configuration.
  */
 
+import { providerKey } from "./config";
 import { aiLog } from "./logger";
-import { isProviderId, keyConvar, type ProviderId } from "./providers";
+import { isProviderId, type ProviderId } from "./providers";
 
 const log = aiLog;
 
@@ -51,7 +52,12 @@ const TTL_MS = 60_000;
 
 export type ModelListResult =
   | { ok: true; models: string[] }
-  | { ok: false; reason: "no_key" | "unauthorized" | "unsupported" | "unreachable" };
+  | {
+      ok: false;
+      reason: "no_key" | "unauthorized" | "unsupported" | "unreachable";
+      /** The provider's own words for a refusal, which tell a bad key from a missing scope. */
+      detail?: string;
+    };
 
 interface Entry {
   at: number;
@@ -102,7 +108,7 @@ export async function listModels(provider: string): Promise<ModelListResult> {
 
   // Read at the point of use, never held: the shorter a key's lifetime in any object,
   // the fewer the ways it reaches a log or a diagnostic.
-  const key = GetConvar(keyConvar(provider), "");
+  const key = providerKey(provider);
   if (!key) return { ok: false, reason: "no_key" };
 
   const headers: Record<string, string> =
@@ -115,10 +121,13 @@ export async function listModels(provider: string): Promise<ModelListResult> {
       headers,
     });
     if (response.status === 401 || response.status === 403) {
-      log.warn(
-        `${provider} refused the model list with ${response.status} — the stored key is wrong, revoked, or lacks permission`,
-      );
-      result = { ok: false, reason: "unauthorized" };
+      // The body, because "refused" covers a wrong key and a right key without the
+      // permission this route needs. An ElevenLabs key scoped to text-to-speech
+      // gets 401 `missing_permissions` here and still speaks fine, and a free
+      // ElevenLabs account on a datacenter IP gets 401 `detected_unusual_activity`.
+      const detail = (await response.text().catch(() => "")).slice(0, 300);
+      log.warn(`${provider} refused the model list with ${response.status}: ${detail}`);
+      result = { ok: false, reason: "unauthorized", detail };
     } else if (!response.ok) {
       log.warn(`${provider} model list failed: ${response.status} ${response.statusText}`);
       result = { ok: false, reason: "unreachable" };

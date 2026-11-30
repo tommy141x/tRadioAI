@@ -14,7 +14,7 @@
  */
 
 import { budgetState } from "./budget";
-import { aiConfig, providerPlan } from "./config";
+import { aiConfig, providerKey, providerPlan } from "./config";
 import { activeCad } from "./cad";
 import { aiLog } from "./logger";
 import { listModels } from "./model-directory";
@@ -68,7 +68,7 @@ export function statusLines(): string[] {
       (capability) => providerPlan()[capability].provider === provider,
     );
     lines.push(
-      `  ${keyConvar(provider)}: ${GetConvar(keyConvar(provider), "") ? "set" : "not set"}` +
+      `  ${keyConvar(provider)}: ${providerKey(provider) ? "set" : "not set"}` +
         `${used ? "" : " (not used)"}`,
     );
   }
@@ -103,7 +103,9 @@ export function registerDiagCommands(): void {
         }
         const why = {
           no_key: `set ${keyConvar(provider)} in server.cfg first`,
-          unauthorized: "the key was refused — it is wrong, revoked or lacks permission",
+          unauthorized:
+            "the key was refused — it is wrong, revoked or lacks permission" +
+            (result.detail ? `. ${provider} said: ${result.detail}` : ""),
           unsupported: "this provider has no model list to ask for",
           unreachable: "the provider could not be reached",
         }[result.reason];

@@ -64,6 +64,16 @@ describe("the real lockfile", () => {
     }
   });
 
+  test("every huggingface pin names a commit, never a branch", () => {
+    // `resolve/main/` is a moving target. rhasspy retrained the piper voices on
+    // 2026-11-09..17, the bytes behind our pinned URLs changed, and every fresh
+    // install failed with "body exceeds pinned size" (#170).
+    for (const pin of pins) {
+      if (!pin.url.startsWith("https://huggingface.co/")) continue;
+      expect(pin.url, pin.id).toMatch(/\/resolve\/[0-9a-f]{40}\//);
+    }
+  });
+
   test("the capability labels match what providers.ts resolves", () => {
     // These two vocabularies are joined only by string equality, so a typo in
     // the lockfile would silently select nothing and fetch nothing.

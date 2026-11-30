@@ -38,7 +38,7 @@ Each of these was a real report. The console names the provider and the HTTP sta
 | `speech failed: HTTP 400 — ... invalid_response_format ... must be one of [wav]` | Groq's Orpheus speech endpoint only returns WAV | tRadioAI asks Groq for `wav` already; if you still see it you are using a `baseUrl` proxy that rewrites the request |
 | `decision failed: HTTP 400 — ... json_validate_failed` | Groq validates the whole completion when asked for a JSON object, and discards a reply that has a reasoning preamble | tRadioAI does not send `response_format` to Groq. Seeing it means a proxy added one |
 | `speech failed: HTTP 404 — Invalid URL (POST /v1/audio/speech)` | the Vercel AI Gateway has no OpenAI-style audio route | Vercel serves **text** only here; the capability resolves to local at start. Pick `openai`, `groq` or `elevenlabs` for speech |
-| `HTTP 401` | the key was refused: wrong, revoked or lacking permission | rotate the key in `server.cfg` |
+| `HTTP 401` | the key was refused: wrong, revoked or lacking permission. The provider's own reason follows the status: ElevenLabs `missing_permissions` means the key lacks that scope, `detected_unusual_activity` means a free account blocked on a datacenter IP | check the key is in the convar for the provider you picked (`tradioai_<provider>_key`), that no `baseUrl` points it at a different provider, then rotate it. Quotes, spaces and a leading `Bearer ` around the key are stripped |
 | `turn: abandoned on 850 — timed out after 30000ms` | the provider or the local engine did not answer inside `turnTimeoutMs` | a hosted outage, or a local engine on an overloaded box. Move that capability hosted, or raise `turnTimeoutMs` (limit 60000). The turn is abandoned, not queued |
 | `HTTP 502` followed by HTML | a proxy or gateway in front of the provider | the first 300 characters of the page are logged; fix the proxy |
 
@@ -70,6 +70,8 @@ The first is deliberate: "stand by" is only said when somebody is waiting or the
 | `the API is restricted` / the engine never starts | no `add_unsafe_child_process_permission tLib` line | add it and restart the server (FXServer reads it at boot) |
 | `the launcher refused llama-server` | tLib has no catalogue entry for this resource, or the binary is not under the resource folder | update tLib to a version that lists tRadioAI; check `localEngine.root` (the console warns about a root outside the resource) |
 | `No such file or directory` naming a binary | a musl host (Alpine) or the wrong architecture | see [The local engine](/docs/tRadioAI/local-engine#platforms-it-does-not-cover) |
+| `local: no local runtime at ...whisper-server.exe` | the engines are installed by `tradioai_download` and it has not run, or not finished, with this capability set to local. Transcription is the first step of a turn, so it is the one named | run `tradioai_download` and wait for `weights: ready`. If it said the engine was installed, check your antivirus quarantine for `serverin` |
+| `body exceeds pinned size` | an upstream file changed under a pin. Fixed by pinning every model to a fixed revision | update tRadioAI, then run `tradioai_download` |
 | a download fails with `404` | upstream deleted that build | the pin has to be updated in a tRadioAI release. Use a hosted provider for that capability until then |
 
 ## Reading the turn log

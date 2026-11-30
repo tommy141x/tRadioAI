@@ -486,11 +486,23 @@ async function startEngine(capability: ServedCapability): Promise<LocalEndpoint 
   const launch = launchFor(capability);
 
   // Before the record of an earlier failure, and never entered into it: see `absent`.
+  // The fix in the message: transcription is the first thing a turn asks for, so
+  // on a box that has not run the download every transmission printed this path
+  // and nothing else, which read as a broken Windows build (#170). The command is
+  // spelled out rather than imported from weights.ts, which imports this module.
   if (!existsSync(launch.binary)) {
-    return markAbsent(capability, `no local runtime at ${launch.binary}`);
+    return markAbsent(
+      capability,
+      `no local runtime at ${launch.binary} — run 'tradioai_download' in the server ` +
+        "console to install it. If that already reported it installed, your antivirus " +
+        "may have quarantined it",
+    );
   }
   if (!launch.model) {
-    return markAbsent(capability, `no local ${capability} model installed`);
+    return markAbsent(
+      capability,
+      `no local ${capability} model installed — run 'tradioai_download' in the server console`,
+    );
   }
   absent.delete(capability);
 

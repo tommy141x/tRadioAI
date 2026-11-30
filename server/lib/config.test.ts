@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 import {
   aiConfig,
   applyAiConfig,
+  cleanKey,
   endpointFailure,
   monitorsFrequency,
   providerConfig,
@@ -208,6 +209,35 @@ describe("applyAiConfig", () => {
     applyAiConfig({ providers: { text: { provider: "openai" } } });
     expect(providerPlan().text.provider).toBe("local");
     expect(providerPlan().text.note).toContain("tradioai_openai_key");
+  });
+});
+
+describe("cleanKey", () => {
+  test("strips what operators wrap a key in, and nothing else", () => {
+    const key = "gsk_AbC123xyz";
+    for (const raw of [
+      key,
+      ` ${key} `,
+      `${key}\r\n`,
+      `'${key}'`,
+      `"${key}"`,
+      `“${key}”`,
+      `﻿${key}​`,
+      `Bearer ${key}`,
+      `"Bearer ${key}"`,
+    ]) {
+      expect(cleanKey(raw), JSON.stringify(raw)).toBe(key);
+    }
+  });
+
+  test("a key made only of quotes and spaces is no key, so the plan stays local", () => {
+    expect(cleanKey(` '' `)).toBe("");
+    const real = (globalThis as { GetConvar?: unknown }).GetConvar;
+    (globalThis as { GetConvar?: unknown }).GetConvar = (name: string) =>
+      name === "tradioai_groq_key" ? ' "" ' : "";
+    applyAiConfig({ providers: { text: { provider: "groq", model: "llama-3.3-70b-versatile" } } });
+    (globalThis as { GetConvar?: unknown }).GetConvar = real;
+    expect(providerPlan().text.provider).toBe("local");
   });
 });
 

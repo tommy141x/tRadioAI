@@ -251,7 +251,29 @@ export function voiceFor(gender: VoiceGender): string {
  * into support threads, and `server.cfg` convars are the FiveM place for secrets.
  */
 function keyFor(provider: ProviderId): string {
-  return GetConvar(keyConvar(provider), "");
+  return cleanKey(GetConvar(keyConvar(provider), ""));
+}
+
+/** The key for `provider` as `keyFor` reads it, for the model list and diagnostics. */
+export const providerKey = keyFor;
+
+/**
+ * A key as the provider expects it, from a convar as operators actually write it.
+ *
+ * No real key contains whitespace or quotes, and each of these reached a provider
+ * verbatim and came back "invalid API key" for a key the operator could see was
+ * right (#170): single quotes, which FiveM's tokenizer keeps as part of the value;
+ * quotes kept by a panel's "additional arguments" field (`+set k "\"gsk_...\""`);
+ * smart quotes from a pasted doc; a trailing space or newline; a zero-width
+ * character or BOM from a copy button; and `Bearer ` pasted in front of the key,
+ * which we then sent as `Bearer Bearer gsk_...`.
+ */
+export function cleanKey(raw: string): string {
+  return raw
+    .replace(/[\s​-‍⁠﻿"'`‘’“”]+/g, " ")
+    .trim()
+    .replace(/^bearer\s+/i, "")
+    .replace(/\s+/g, "");
 }
 
 /** True when this frequency is one the dispatcher is configured to monitor. */

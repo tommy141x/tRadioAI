@@ -175,6 +175,9 @@ export async function installSpawnBroker(): Promise<void> {
   // The broker registers an `onResourceStop` handler. A script that installed no
   // bus at all would die on it before registering a single export.
   g.on ??= () => {};
+  // tLib's broker announces each spawn on the event bus; with no `emit` the first
+  // engine start threw `fEmit is not a function` and every probe died there.
+  g.emit ??= () => {};
 
   // A relative specifier, not an alias: `@tlib/shared` maps only `tLib/shared/ts`,
   // and the broker lives in `tLib/server/lib/spawn`. Adding a second alias to a

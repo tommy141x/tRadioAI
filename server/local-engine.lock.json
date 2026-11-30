@@ -80,7 +80,7 @@
       "capability": "text",
       "bytes": 2497281120,
       "dest": "server/models/qwen3-4b-instruct-2507-q4_k_m.gguf",
-      "url": "https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/main/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+      "url": "https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/a06e946bb6b655725eafa393f4a9745d460374c9/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
       "sha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
       "_comment": "Byte-identical to the file tAI runs for dialogue, which is what makes the two resources' `text` workload one thing rather than two: they share an engine instead of loading a model each. That invariant is the reason this entry moved. It used to pin qwen3-1.7b for the same reason, and it had quietly stopped being true — tAI moved its dialogue to the 4B, so a box running both was holding 1.2 GB and 2.5 GB side by side. Matching it again costs a larger download for tRadio alone and saves 1.2 GB for anyone running the pair. The 1.7B was also measured, on 2026-09-19, getting 6 of 12 dispatch tool choices right against this model's 12 of 12; see local-engine.ts."
     },
@@ -89,7 +89,7 @@
       "capability": "transcription",
       "bytes": 59721011,
       "dest": "server/models/ggml-base.en-q5_1.bin",
-      "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.en-q5_1.bin",
+      "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base.en-q5_1.bin",
       "sha256": "4baf70dd0d7c4247ba2b81fafd9c01005ac77c2f9ef064e00dcf195d0e2fdd2f"
     },
     {
@@ -97,7 +97,7 @@
       "capability": "speech",
       "bytes": 63201294,
       "dest": "server/models/voices/en_US-amy-medium.onnx",
-      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/amy/medium/en_US-amy-medium.onnx",
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/9f800697ad9dfc9533f9e6191d04da0ecdd204f5/en/en_US/amy/medium/en_US-amy-medium.onnx",
       "sha256": "b3a6e47b57b8c7fbe6a0ce2518161a50f59a9cdd8a50835c02cb02bdd6206c18"
     },
     {
@@ -105,7 +105,7 @@
       "capability": "speech",
       "bytes": 4882,
       "dest": "server/models/voices/en_US-amy-medium.onnx.json",
-      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/amy/medium/en_US-amy-medium.onnx.json",
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/9f800697ad9dfc9533f9e6191d04da0ecdd204f5/en/en_US/amy/medium/en_US-amy-medium.onnx.json",
       "sha256": "95a23eb4d42909d38df73bb9ac7f45f597dbfcde2d1bf9526fdeaf5466977d77"
     },
     {
@@ -113,7 +113,7 @@
       "capability": "speech",
       "bytes": 63201294,
       "dest": "server/models/voices/en_US-ryan-medium.onnx",
-      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/ryan/medium/en_US-ryan-medium.onnx",
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/9f800697ad9dfc9533f9e6191d04da0ecdd204f5/en/en_US/ryan/medium/en_US-ryan-medium.onnx",
       "sha256": "abf4c274862564ed647ba0d2c47f8ee7c9b717d27bdad9219100eb310db4047a"
     },
     {
@@ -121,7 +121,7 @@
       "capability": "speech",
       "bytes": 4883,
       "dest": "server/models/voices/en_US-ryan-medium.onnx.json",
-      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/ryan/medium/en_US-ryan-medium.onnx.json",
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/9f800697ad9dfc9533f9e6191d04da0ecdd204f5/en/en_US/ryan/medium/en_US-ryan-medium.onnx.json",
       "sha256": "44034c056cb15681b2ad494307c7f3f2e4499d1253c700c711fa0a4607ffe78d"
     }
   ]

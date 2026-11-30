@@ -17,6 +17,7 @@ import {
   stopLocalEngines,
 } from "./local-engine";
 import { aiLog } from "./logger";
+import { DOWNLOAD_COMMAND } from "./weights";
 
 const globals = globalThis as unknown as Record<string, unknown>;
 const hadExports = "exports" in globals;
@@ -43,6 +44,7 @@ test("a missing runtime is re-checked on the next start, and warned about once",
   try {
     expect(await localEndpoint("text")).toBeNull();
     expect(localFailure("text")).toContain("no local runtime");
+    expect(localFailure("text")).toContain(`'${DOWNLOAD_COMMAND}'`);
     expect(await localEndpoint("text")).toBeNull();
     const runtimeWarnings = warn.mock.calls.filter((call) =>
       String(call[0]).includes("no local runtime"),
