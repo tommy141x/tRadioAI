@@ -25,6 +25,7 @@ import {
   type CapabilityEndpoint,
   endpointFailure,
   endpointFor,
+  filesPending,
   providerPlan,
   voiceFor,
 } from "./config";
@@ -668,6 +669,8 @@ export function createHttpProvider(): AiProvider {
       // The one capability where local and hosted genuinely differ: locally there
       // is no server to call, just Piper reading a line and writing samples.
       if (!providerPlan().speech.hosted) {
+        const pending = filesPending("speech");
+        if (pending) throw new ProviderError(`speech failed: ${pending}`);
         try {
           return await localSpeech(text, voice, signal);
         } catch (err) {

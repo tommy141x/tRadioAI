@@ -18,7 +18,7 @@
  * to spare; a customer's game server is not that.
  */
 import { createHash } from "node:crypto";
-import { createReadStream, createWriteStream } from "node:fs";
+import { createReadStream, createWriteStream, existsSync } from "node:fs";
 import { mkdir, open, rename, rm, stat } from "node:fs/promises";
 import * as http from "node:http";
 import * as https from "node:https";
@@ -159,7 +159,8 @@ export async function fetchAsset(
   // reads the partial file once (fast, local) to avoid re-downloading it (slow,
   // metered). If it is somehow longer than the pinned size it is junk from a
   // different pin -- start over rather than try to reconcile it.
-  const existing = await stat(part).catch(() => undefined);
+  // `existsSync` first, for the FiveM reason given in ensureAssets.
+  const existing = existsSync(part) ? await stat(part).catch(() => undefined) : undefined;
   if (existing?.isFile() && existing.size > 0 && existing.size < asset.bytes) {
     await new Promise<void>((resolve, reject) => {
       const rs = createReadStream(part);

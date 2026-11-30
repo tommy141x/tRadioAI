@@ -36,6 +36,7 @@ import {
 } from "./providers";
 import { speechRoute } from "./speech-dialect";
 import type { AiDispatchConfig, VoiceGender } from "./types";
+import { DOWNLOAD_COMMAND, weightsState } from "./weights";
 
 /** One capability's resolved endpoint, ready to call. Local and hosted look identical here. */
 export interface CapabilityEndpoint {
@@ -216,6 +217,7 @@ export async function endpointFor(
     };
   }
 
+  if (filesPending(capability)) return null;
   const local = await localEndpoint(capability, signal);
   if (!local) return null;
   return { url: local.url, apiKey: "", model: local.model, hosted: false, provider: "local" };
@@ -227,8 +229,34 @@ export function endpointFailure(capability: Capability): string {
   if (resolved.hosted) {
     return resolved.baseUrl ? "" : `${resolved.provider} has no endpoint configured`;
   }
+  const pending = filesPending(capability);
+  if (pending) return pending;
   if (capability === "speech") return localSpeechFailure(voiceFor(current.voiceGender));
   return localFailure(capability) || "the local engine is not available";
+}
+
+/**
+ * Why a local capability must not be tried yet because its files are not in, or "".
+ *
+ * Checked before an engine is started, not after it fails: turns used to go
+ * straight to the engine, and on a box that had not run the download every
+ * transmission logged `no local runtime at ...whisper-server.exe` (transcription
+ * being a turn's first step), which read as a broken Windows build (#170).
+ * `idle` (the disk check has not finished) and `ready` let the engine answer for
+ * itself, and so does `degraded` for a capability whose own files did arrive.
+ */
+export function filesPending(capability: Capability): string {
+  const { state, unavailable } = weightsState();
+  if (state === "needed") {
+    return `waiting on model files — run '${DOWNLOAD_COMMAND}' in the server console`;
+  }
+  if (state === "working") {
+    return "model files are still downloading — tradioai_status shows the progress";
+  }
+  if (state === "degraded" && unavailable.includes(capability)) {
+    return `the model file download failed for ${capability} — run '${DOWNLOAD_COMMAND}' again`;
+  }
+  return "";
 }
 
 /**

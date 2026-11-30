@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, spyOn, test } from "bun:test";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import {
@@ -7,6 +7,7 @@ import {
   applyAiConfig,
   cleanKey,
   endpointFailure,
+  endpointFor,
   monitorsFrequency,
   providerConfig,
   providerPlan,
@@ -15,6 +16,7 @@ import {
 } from "./config";
 import { aiLog } from "./logger";
 import { DEFAULT_DEMEANOR, DEMEANORS } from "./prompt";
+import { DOWNLOAD_COMMAND, resetWeights, syncWeights, weightsState } from "./weights";
 
 beforeEach(() => {
   resetAiConfig();
@@ -251,5 +253,41 @@ describe("monitorsFrequency", () => {
     applyAiConfig({ enabled: true, channels: [155.475] });
     expect(monitorsFrequency(155.475)).toBe(true);
     expect(monitorsFrequency(460.125)).toBe(false);
+  });
+});
+
+describe("a local capability before its files are in", () => {
+  let root = "";
+
+  afterAll(() => {
+    resetWeights();
+    if (root) rmSync(root, { recursive: true, force: true });
+  });
+
+  test("says to run the download instead of starting an engine that is not there", async () => {
+    // #170: the turn used to go straight to the engine and log
+    // `no local runtime at ...whisper-server.exe`, with no word about the fix.
+    root = mkdtempSync(join(tmpdir(), "tradioai-pending-"));
+    mkdirSync(join(root, "server"), { recursive: true });
+    writeFileSync(
+      join(root, "server", "local-engine.lock.json"),
+      readFileSync(join(import.meta.dir, "..", "local-engine.lock.json")),
+    );
+    applyAiConfig({});
+    syncWeights(providerPlan(), root);
+    while (weightsState().state === "idle") await Bun.sleep(10);
+    expect(weightsState().state).toBe("needed");
+
+    const warn = spyOn(aiLog, "warn").mockImplementation(() => {});
+    try {
+      for (const capability of ["transcription", "text", "speech"] as const) {
+        expect(await endpointFor(capability)).toBeNull();
+        expect(endpointFailure(capability), capability).toContain(`'${DOWNLOAD_COMMAND}'`);
+      }
+      const engineWarnings = warn.mock.calls.filter((call) => String(call[0]).startsWith("local:"));
+      expect(engineWarnings).toHaveLength(0);
+    } finally {
+      warn.mockRestore();
+    }
   });
 });

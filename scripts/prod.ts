@@ -45,9 +45,6 @@ const SHIPPED = [
   "server/dist/bundle.js",
   "server/local-engine.lock.json",
   "server/models/artifacts.json",
-  "server/models/voices",
-  "server/models/ggml-base.en-q5_1.bin.pin.json",
-  "server/models/qwen3-4b-instruct-2507-q4_k_m.gguf.pin.json",
   "docs/content",
 ];
 

@@ -20,3 +20,5 @@ logs/
 # file onto Config at server start. See tLib/shared/imports/secrets/server.lua.
 config.local.lua
 config/config.local.lua
+# Download markers: they vouch for a file's mtime on the machine that wrote them.
+server/models/**/*.pin.json

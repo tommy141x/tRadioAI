@@ -38,6 +38,11 @@ const cases: Array<[string, (root: string) => void, RegExp]> = [
   ],
   ["a downloaded archive", (r) => write(r, "server/.cache/llama.zip", "x"), /\.zip|\.cache/],
   [
+    "a download marker",
+    (r) => write(r, "server/models/voices/en_US-amy-medium.onnx.pin.json", "{}"),
+    /download marker/,
+  ],
+  [
     "an OpenAI-style key",
     (r) => write(r, "config/notes.md", "key sk-abcdefghijklmnopqrstuvwxyz0123"),
     /OpenAI/,

@@ -69,6 +69,10 @@ export function releaseProblems(dir: string): string[] {
       problems.push(
         `${file}: a ${bad} file cannot ship; it is fetched from upstream at first start`,
       );
+    // A download marker vouches for one file's mtime on the machine that wrote it.
+    // Shipped, it can only ever be stale on a customer's disk.
+    if (lower.endsWith(".pin.json"))
+      problems.push(`${file}: a download marker from the build machine cannot ship`);
     const segment = file
       .split("/")
       .slice(0, -1)

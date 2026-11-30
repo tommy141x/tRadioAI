@@ -8,6 +8,7 @@
  * thing that does not survive the trip; in-process there is no trip, and tLib's
  * runtime export surface does not grow to accommodate one product's download.
  */
+import { existsSync } from "node:fs";
 import { readFile, stat, writeFile } from "node:fs/promises";
 import { isAbsolute, join } from "node:path";
 import { type FetchOptions, type FetchProgress, fetchAsset, hashFile } from "./fetch.ts";
@@ -114,7 +115,12 @@ export async function ensureAssets(
 
     options.onProgress?.({ id: asset.id, received: 0, size: asset.bytes, phase: "checking" });
 
-    const existing = await stat(absoluteDest).catch(() => undefined);
+    // `existsSync` first: FiveM Enhanced's JS runtime reports a HANDLED rejection as
+    // "Unhandled promise rejection", so a `stat(...).catch` on a file that is not
+    // there yet printed two ENOENT warnings per artifact on every fresh download.
+    const existing = existsSync(absoluteDest)
+      ? await stat(absoluteDest).catch(() => undefined)
+      : undefined;
     if (existing?.isFile()) {
       if (markerVouchesFor(await readMarker(absoluteDest), asset, existing)) {
         record("present");
