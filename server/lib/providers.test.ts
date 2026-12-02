@@ -79,6 +79,29 @@ describe("resolveCapability", () => {
     expect(resolved.hosted).toBe(true);
   });
 
+  // #170: Groq answered every turn with `404 The model whisper-1 does not exist`.
+  it("refuses OpenAI's whisper-1 on Groq at start, naming Groq's own model", () => {
+    const resolved = resolveCapability("transcription", {
+      provider: "groq",
+      model: "whisper-1",
+      hasKey: true,
+    });
+    expect(resolved.provider).toBe("local");
+    expect(resolved.note).toContain("whisper-large-v3-turbo");
+    expect(resolved.note).toContain("providers.transcription.model");
+
+    const own = resolveCapability("transcription", {
+      provider: "groq",
+      model: "whisper-large-v3-turbo",
+      hasKey: true,
+    });
+    expect(own.provider).toBe("groq");
+    expect(
+      resolveCapability("transcription", { provider: "openai", model: "whisper-1", hasKey: true })
+        .provider,
+    ).toBe("openai");
+  });
+
   it("a missing key is reported before a missing model", () => {
     // Fix the first problem the operator has; the second follows once it is fixed.
     expect(resolveCapability("text", { provider: "openai" }).note).toContain("API key");

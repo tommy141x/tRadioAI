@@ -25,7 +25,7 @@ Ask a provider for a capability it does not serve and that capability falls back
 Config.providers = {
     text          = { provider = 'groq',       model = 'llama-3.3-70b-versatile' },
     speech        = { provider = 'elevenlabs', model = 'eleven_turbo_v2_5' },
-    transcription = { provider = 'openai',     model = 'whisper-1' },
+    transcription = { provider = 'groq',       model = 'whisper-large-v3-turbo' },
 }
 ```
 

@@ -92,7 +92,7 @@ Config = {
     providers = {
         -- text          = { provider = 'groq',       model = 'llama-3.3-70b-versatile' },
         -- speech        = { provider = 'elevenlabs', model = 'eleven_turbo_v2_5' },
-        -- transcription = { provider = 'openai',     model = 'whisper-1' },
+        -- transcription = { provider = 'groq',       model = 'whisper-large-v3-turbo' },
     },
 
     -- Voice ids, by gender. Piper voice names for the local engine; the provider's own

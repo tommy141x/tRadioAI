@@ -123,6 +123,24 @@ const PROFILES: Record<ProviderId, ProviderProfile> = {
   },
 };
 
+/**
+ * Model ids another provider owns, which this one 404s, and its own equivalent.
+ *
+ * Not a catalogue — model-directory.ts says why there is none. One entry per mismatch
+ * an operator actually shipped. #170: config.lua's example named OpenAI's `whisper-1`
+ * for transcription, an operator with only a Groq key changed the provider and kept the
+ * model, and Groq answered every turn with `404 model_not_found`. Refused at start so it
+ * is named once, with the fix, like a missing model.
+ */
+const FOREIGN_MODELS: readonly {
+  provider: ProviderId;
+  capability: Capability;
+  model: string;
+  use: string;
+}[] = [
+  { provider: "groq", capability: "transcription", model: "whisper-1", use: "whisper-large-v3-turbo" },
+];
+
 export function isProviderId(value: string): value is ProviderId {
   return (PROFILES as Record<string, ProviderProfile | undefined>)[value] !== undefined;
 }
@@ -231,6 +249,17 @@ export function resolveCapability(
     return local(
       `${wanted} needs a model for ${capability}; set providers.${capability}.model in config.lua ` +
         `(\`tradioai_models ${wanted}\` lists them); using the local engine`,
+    );
+  }
+
+  const foreign = FOREIGN_MODELS.find(
+    (entry) =>
+      entry.provider === wanted && entry.capability === capability && entry.model === config?.model,
+  );
+  if (foreign) {
+    return local(
+      `${wanted} has no model "${foreign.model}" (that is another provider's id); set ` +
+        `providers.${capability}.model = '${foreign.use}' in config.lua; using the local engine`,
     );
   }
 
