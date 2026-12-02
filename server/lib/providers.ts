@@ -138,7 +138,12 @@ const FOREIGN_MODELS: readonly {
   model: string;
   use: string;
 }[] = [
-  { provider: "groq", capability: "transcription", model: "whisper-1", use: "whisper-large-v3-turbo" },
+  {
+    provider: "groq",
+    capability: "transcription",
+    model: "whisper-1",
+    use: "whisper-large-v3-turbo",
+  },
 ];
 
 export function isProviderId(value: string): value is ProviderId {
