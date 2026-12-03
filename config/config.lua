@@ -99,7 +99,7 @@ Config = {
     -- ids ('alloy', 'nova', an ElevenLabs voice id) for a hosted one.
     voices = {
         male = { 'en_US-john-medium' },
-        female = { 'en_US-amy-medium' },
+        female = { 'en_US-kristin-medium' },
     },
 
     -- The local engine (llama.cpp, whisper.cpp, Piper): fetched from upstream on first

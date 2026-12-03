@@ -92,7 +92,7 @@ describe("the real lockfile", () => {
   });
 
   test("the fully-local download is the figure the docs quote", () => {
-    expect(totalBytes(pins)).toBe(2_683_744_651);
+    expect(totalBytes(pins)).toBe(2_684_074_822);
   });
 
   test("sending text to a hosted provider avoids 2.3 GB of the 2.5", () => {

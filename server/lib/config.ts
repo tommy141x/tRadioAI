@@ -130,7 +130,7 @@ const DEFAULTS: AiDispatchConfig = {
  * provider's own names — `alloy` and `nova` on OpenAI, for instance.
  */
 const PROVIDER_DEFAULTS: ProviderConfig = {
-  voices: { male: ["en_US-john-medium"], female: ["en_US-amy-medium"] },
+  voices: { male: ["en_US-john-medium"], female: ["en_US-kristin-medium"] },
 };
 
 let current: AiDispatchConfig = { ...DEFAULTS, channels: [] };
