@@ -53,7 +53,8 @@ Stated here because they are part of what you install, and because I could not v
 | Piper and its bundled `espeak-ng-data` | `github.com/rhasspy/piper` release `2023.11.14-2` | Piper is MIT. The espeak-ng data it ships is **GPL-3.0**: **verify** what that means for your use |
 | Whisper `base.en` weights | `huggingface.co/ggerganov/whisper.cpp` | MIT, as published by OpenAI |
 | Qwen3-4B-Instruct-2507 weights | `huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF`, a GGUF quantisation of Alibaba's model | Apache-2.0 on the original model card as far as I know; **verify** the quantisation repository's own terms too |
-| Piper voices `en_US-amy-medium`, `en_US-ryan-medium` | `huggingface.co/rhasspy/piper-voices` | each voice has its own licence and model card: **verify** before relying on either |
+| Piper voice `en_US-john-medium` (male) | `huggingface.co/rhasspy/piper-voices` | trained on public-domain LibriVox recordings, per its model card |
+| Piper voice `en_US-amy-medium` (female) | `huggingface.co/rhasspy/piper-voices` | each voice has its own licence and model card: **verify** before relying on it |
 
 The exact URLs and hashes are in `server/local-engine.lock.json`, and a weekly job checks the pins still resolve (upstream is allowed to delete a release asset; when one is gone the fix is a new pin in a new release, never a mirror).
 

@@ -98,7 +98,7 @@ Config = {
     -- Voice ids, by gender. Piper voice names for the local engine; the provider's own
     -- ids ('alloy', 'nova', an ElevenLabs voice id) for a hosted one.
     voices = {
-        male = { 'en_US-ryan-medium' },
+        male = { 'en_US-john-medium' },
         female = { 'en_US-amy-medium' },
     },
 

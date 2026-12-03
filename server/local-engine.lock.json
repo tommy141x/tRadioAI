@@ -111,18 +111,18 @@
     {
       "id": "voice-male",
       "capability": "speech",
-      "bytes": 63201294,
-      "dest": "server/models/voices/en_US-ryan-medium.onnx",
-      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/9f800697ad9dfc9533f9e6191d04da0ecdd204f5/en/en_US/ryan/medium/en_US-ryan-medium.onnx",
-      "sha256": "abf4c274862564ed647ba0d2c47f8ee7c9b717d27bdad9219100eb310db4047a"
+      "bytes": 63531379,
+      "dest": "server/models/voices/en_US-john-medium.onnx",
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/670c4b326e8dfbdbbe6c14a9c5f56d4bb93dcd05/en/en_US/john/medium/en_US-john-medium.onnx",
+      "sha256": "789c6c875726e627ddee93d51d8727859abe9c091c3d141591f4b83c2072e988"
     },
     {
       "id": "voice-male-config",
       "capability": "speech",
-      "bytes": 4883,
-      "dest": "server/models/voices/en_US-ryan-medium.onnx.json",
-      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/9f800697ad9dfc9533f9e6191d04da0ecdd204f5/en/en_US/ryan/medium/en_US-ryan-medium.onnx.json",
-      "sha256": "44034c056cb15681b2ad494307c7f3f2e4499d1253c700c711fa0a4607ffe78d"
+      "bytes": 4965,
+      "dest": "server/models/voices/en_US-john-medium.onnx.json",
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/670c4b326e8dfbdbbe6c14a9c5f56d4bb93dcd05/en/en_US/john/medium/en_US-john-medium.onnx.json",
+      "sha256": "af60f177b6b550f3d7a302720c0fb89e7f94a82b5dca464775ef63b1c69ba09a"
     }
   ]
 }
