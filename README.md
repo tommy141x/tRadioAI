@@ -40,7 +40,7 @@ It is a separate resource. It reaches tRadio only through tRadio's integration e
    Config.enabled  = true
    Config.channels = { 154.755 }   -- frequencies it listens to and answers on
    Config.providers = {
-       text   = { provider = 'groq', model = 'llama-3.3-70b-versatile' },
+       text   = { provider = 'groq', model = 'openai/gpt-oss-120b' },
        speech = { provider = 'elevenlabs' },
    }
    ```

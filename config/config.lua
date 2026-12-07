@@ -90,7 +90,7 @@ Config = {
     -- speech serves: local, openai, groq, elevenlabs
     -- transcription serves: local, openai, groq
     providers = {
-        -- text          = { provider = 'groq',       model = 'llama-3.3-70b-versatile' },
+        -- text          = { provider = 'groq',       model = 'openai/gpt-oss-120b' },
         -- speech        = { provider = 'elevenlabs', model = 'eleven_turbo_v2_5' },
         -- transcription = { provider = 'groq',       model = 'whisper-large-v3-turbo' },
     },

@@ -69,7 +69,7 @@ local full = load({
     turnTimeoutMs = 20000,
     turnCooldownMs = 0,
     hostedCallsPerMinute = 30,
-    providers = { text = { provider = 'groq', model = 'llama-3.3-70b-versatile', baseUrl = 'http://x/v1' } },
+    providers = { text = { provider = 'groq', model = 'openai/gpt-oss-120b', baseUrl = 'http://x/v1' } },
     voices = { male = { 'alloy' }, female = { 'nova' } },
     localEngine = { root = '/data/ai', textModel = 'm.gguf' },
 })
@@ -78,7 +78,7 @@ check(full.callsign == 'Control' and full.voiceGender == 'male' and full.demeano
 check(full.yieldToDispatcher == false and full.auto911 == false and full.answer911 == true, 'the three booleans pass through, false included')
 check(full.tenCodes['10-4'] == 'acknowledged' and full.cad == 'sonoran', 'the code sheet and the CAD pin pass through')
 check(full.turnTimeoutMs == 20000 and full.turnCooldownMs == 0 and full.hostedCallsPerMinute == 30, 'the numeric limits pass through')
-check(full.providers.text.provider == 'groq' and full.providers.text.model == 'llama-3.3-70b-versatile'
+check(full.providers.text.provider == 'groq' and full.providers.text.model == 'openai/gpt-oss-120b'
     and full.providers.text.baseUrl == 'http://x/v1', 'a provider passes provider, model and baseUrl')
 check(full.provider.voices.male[1] == 'alloy' and full.provider.voices.female[1] == 'nova', 'voices pass through as provider.voices')
 check(full.localEngine.root == '/data/ai' and full.localEngine.textModel == 'm.gguf', 'the local engine paths pass through')

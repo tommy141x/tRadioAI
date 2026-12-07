@@ -327,6 +327,22 @@ describe("Groq", () => {
     expect(seen[0]?.json && "response_format" in seen[0].json).toBe(false);
   });
 
+  test("gpt-oss gets room to reason on top of the reply, and is asked to keep it short", async () => {
+    handler = groqText;
+    keys.tradioai_groq_key = "gsk-test-key";
+    configure({
+      text: { provider: "groq", model: "openai/gpt-oss-120b", baseUrl: `${base}/openai/v1` },
+    });
+
+    await createHttpProvider().decide("sys", "prompt", tools, AbortSignal.timeout(2000));
+
+    expect(seen[0]?.json).toMatchObject({
+      max_tokens: 672,
+      reasoning_effort: "low",
+      include_reasoning: false,
+    });
+  });
+
   test("a streamed decision falls back to a buffered one when the provider refuses the stream", async () => {
     handler = (request) =>
       request.json?.stream === true

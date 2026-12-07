@@ -563,6 +563,17 @@ export function jsonFormatFor(provider: ProviderId): { response_format?: { type:
     : { response_format: { type: "json_object" } };
 }
 
+/**
+ * The token cap for a reply of `reply` tokens. Groq's GPT-OSS models reason first and bill
+ * it against the same cap, so a cap sized for the reply alone can be spent before a word
+ * of it is written.
+ */
+export function replyLimit(provider: ProviderId, model: string, reply: number) {
+  return provider === "groq" && model.startsWith("openai/gpt-oss")
+    ? { max_tokens: reply + 512, reasoning_effort: "low", include_reasoning: false }
+    : { max_tokens: reply };
+}
+
 export function createHttpProvider(): AiProvider {
   return {
     name: "openai-compatible",
@@ -604,7 +615,7 @@ export function createHttpProvider(): AiProvider {
       const body = {
         model: route.model,
         temperature: 0.2,
-        max_tokens: 160,
+        ...replyLimit(route.provider, route.model, 160),
         ...jsonFormatFor(route.provider),
         messages: [
           {
@@ -647,7 +658,7 @@ export function createHttpProvider(): AiProvider {
         body: JSON.stringify({
           model: route.model,
           temperature: 0.3,
-          max_tokens: 90,
+          ...replyLimit(route.provider, route.model, 90),
           messages: [
             { role: "system", content: system },
             { role: "user", content: prompt },

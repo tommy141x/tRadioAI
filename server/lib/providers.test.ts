@@ -102,6 +102,30 @@ describe("resolveCapability", () => {
     ).toBe("openai");
   });
 
+  it("refuses the text model Groq retired, naming its replacement", () => {
+    const resolved = resolveCapability("text", {
+      provider: "groq",
+      model: "llama-3.3-70b-versatile",
+      hasKey: true,
+    });
+    expect(resolved.provider).toBe("local");
+    expect(resolved.note).toContain("openai/gpt-oss-120b");
+    expect(resolved.note).toContain("providers.text.model");
+
+    expect(
+      resolveCapability("text", { provider: "groq", model: "openai/gpt-oss-120b", hasKey: true })
+        .provider,
+    ).toBe("groq");
+    // OpenRouter and the rest keep their own catalogues.
+    expect(
+      resolveCapability("text", {
+        provider: "openrouter",
+        model: "llama-3.3-70b-versatile",
+        hasKey: true,
+      }).provider,
+    ).toBe("openrouter");
+  });
+
   it("a missing key is reported before a missing model", () => {
     // Fix the first problem the operator has; the second follows once it is fixed.
     expect(resolveCapability("text", { provider: "openai" }).note).toContain("API key");

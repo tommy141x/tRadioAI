@@ -124,15 +124,15 @@ const PROFILES: Record<ProviderId, ProviderProfile> = {
 };
 
 /**
- * Model ids another provider owns, which this one 404s, and its own equivalent.
+ * Model ids this provider answers with a 404, and what to use instead.
  *
- * Not a catalogue — model-directory.ts says why there is none. One entry per mismatch
- * an operator actually shipped. #170: config.lua's example named OpenAI's `whisper-1`
- * for transcription, an operator with only a Groq key changed the provider and kept the
- * model, and Groq answered every turn with `404 model_not_found`. Refused at start so it
- * is named once, with the fix, like a missing model.
+ * Not a catalogue — model-directory.ts says why there is none. One entry per bad id an
+ * operator actually shipped, both from #170: config.lua's example named OpenAI's
+ * `whisper-1`, which an operator with only a Groq key kept after changing the provider,
+ * and then a text model Groq shut down on 2026-08-16. Refused at start so it is named
+ * once, with the fix, like a missing model.
  */
-const FOREIGN_MODELS: readonly {
+const DEAD_MODELS: readonly {
   provider: ProviderId;
   capability: Capability;
   model: string;
@@ -143,6 +143,12 @@ const FOREIGN_MODELS: readonly {
     capability: "transcription",
     model: "whisper-1",
     use: "whisper-large-v3-turbo",
+  },
+  {
+    provider: "groq",
+    capability: "text",
+    model: "llama-3.3-70b-versatile",
+    use: "openai/gpt-oss-120b",
   },
 ];
 
@@ -257,14 +263,14 @@ export function resolveCapability(
     );
   }
 
-  const foreign = FOREIGN_MODELS.find(
+  const dead = DEAD_MODELS.find(
     (entry) =>
       entry.provider === wanted && entry.capability === capability && entry.model === config?.model,
   );
-  if (foreign) {
+  if (dead) {
     return local(
-      `${wanted} has no model "${foreign.model}" (that is another provider's id); set ` +
-        `providers.${capability}.model = '${foreign.use}' in config.lua; using the local engine`,
+      `${wanted} has no model "${dead.model}"; set providers.${capability}.model = ` +
+        `'${dead.use}' in config.lua; using the local engine`,
     );
   }
 

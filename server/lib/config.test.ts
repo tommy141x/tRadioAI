@@ -199,7 +199,7 @@ describe("applyAiConfig", () => {
     const real = (globalThis as { GetConvar?: unknown }).GetConvar;
     (globalThis as { GetConvar?: unknown }).GetConvar = (name: string) =>
       name === "tradioai_groq_key" ? "placeholder-key" : "";
-    applyAiConfig({ providers: { text: { provider: "groq", model: "llama-3.3-70b-versatile" } } });
+    applyAiConfig({ providers: { text: { provider: "groq", model: "openai/gpt-oss-120b" } } });
     (globalThis as { GetConvar?: unknown }).GetConvar = real;
     const plan = providerPlan();
     expect(plan.text.hosted).toBe(true);
@@ -237,7 +237,7 @@ describe("cleanKey", () => {
     const real = (globalThis as { GetConvar?: unknown }).GetConvar;
     (globalThis as { GetConvar?: unknown }).GetConvar = (name: string) =>
       name === "tradioai_groq_key" ? ' "" ' : "";
-    applyAiConfig({ providers: { text: { provider: "groq", model: "llama-3.3-70b-versatile" } } });
+    applyAiConfig({ providers: { text: { provider: "groq", model: "openai/gpt-oss-120b" } } });
     (globalThis as { GetConvar?: unknown }).GetConvar = real;
     expect(providerPlan().text.provider).toBe("local");
   });
